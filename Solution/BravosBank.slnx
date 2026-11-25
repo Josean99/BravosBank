@@ -1,13 +1,13 @@
 <Solution>
-  <Folder Name="/BravosBank.API/">
-    <Project Path="BravosBank.API/BravosBank.API/BravosBank.API.csproj" Id="a6438e9b-afc1-422f-ba3e-62ef7c07bff0" />
+  <Folder Name="/API/">
+    <Project Path="API/BravosBank.API/API.csproj" />
   </Folder>
-  <Folder Name="/BravosBank.Services/" />
-  <Folder Name="/BravosBank.Services/BravosBank.Services.Onboarding/">
-    <Project Path="BravosBank.Services/BravosBank.Services.Onboarding/BravosBank.Services.Onboarding.Command/BravosBank.Services.Onboarding.Command.csproj" />
-    <Project Path="BravosBank.Services/BravosBank.Services.Onboarding/BravosBank.Services.Onboarding.Common/BravosBank.Services.Onboarding.Common/BravosBank.Services.Onboarding.Common.csproj" Id="610eb100-1a55-4ee9-aa25-2b16e40c23cd" />
+  <Folder Name="/Services/" />
+  <Folder Name="/Services/Services.Onboarding/">
+    <Project Path="Services/Services.Onboarding/Services.Onboarding.Command/Services.Onboarding.Command.csproj" />
+    <Project Path="Services/Services.Onboarding/Services.Onboarding.Common/Services.Onboarding.Common.csproj" />
   </Folder>
-  <Folder Name="/BravosBank.Shared/">
-    <Project Path="BravosBank.Shared/BravosBank.Shared.EventSourcing/BravosBank.Shared.EventSourcing.csproj" Id="bb1d4dba-432d-4bc1-8c44-723861bd8528" />
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Shared.EventSourcing/Shared.EventSourcing.csproj" />
   </Folder>
 </Solution>

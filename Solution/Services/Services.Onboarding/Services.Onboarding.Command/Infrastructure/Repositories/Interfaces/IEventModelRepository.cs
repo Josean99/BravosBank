@@ -1,0 +1,12 @@
+﻿using Shared.EventSourcing.Persistance.Repositories.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Services.Onboarding.Command.Infrastructure.Repositories.Interfaces
+{
+    public interface IEventModelRepository : IMongoRepository<EventModel>
+    {
+
+    }
+}
