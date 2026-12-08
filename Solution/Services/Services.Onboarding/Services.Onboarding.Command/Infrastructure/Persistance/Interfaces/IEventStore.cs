@@ -1,4 +1,5 @@
 ﻿using Shared.EventSourcing.Communications.Events;
+using Shared.EventSourcing.Communications.Events.Base;
 using System;
 using System.Collections.Generic;
 using System.Text;

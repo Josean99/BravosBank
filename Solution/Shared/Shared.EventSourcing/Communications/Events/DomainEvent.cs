@@ -11,6 +11,7 @@ namespace Shared.EventSourcing.Communications.Events
         {
         }
 
+        public int Version { get; set; }
         public override EventType Type { get; set; } = EventType.DomainEvent;
     }
 }

@@ -8,11 +8,6 @@
 
     public class KafkaTopicSettings
     {
-        public string EmployeeCreatedEvent { get; set; } = string.Empty;
-        public string EmployeeUpdatedEvent { get; set; } = string.Empty;
-        public string EmployeeDeletedEvent { get; set; } = string.Empty;
-        public string ExternalCreatedEvent { get; set; } = string.Empty;
-        public string ExternalUpdatedEvent { get; set; } = string.Empty;
-        public string ExternalDeletedEvent { get; set; } = string.Empty;
+        public string OnboardingCreatedEvent { get; set; } = string.Empty;
     }
 }

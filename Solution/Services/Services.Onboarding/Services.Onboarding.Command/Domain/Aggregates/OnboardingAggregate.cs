@@ -12,6 +12,7 @@ namespace Services.Onboarding.Domain.Aggregates
         {
             
         }
+
         public OnboardingAggregate(OnboardingCreateCommand command)
         {
             var ticketCreatedEvent = new OnboardingCreatedDomainEvent

@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Services.Onboarding.Command.Infrastructure.Persistance.Interfaces;
 using Services.Onboarding.Domain.Aggregates;
 using Shared.EventSourcing.MinimalAPIs;
 
@@ -77,14 +78,16 @@ namespace Services.Onboarding.Command.Features.OnBoarding
         #endregion
 
         #region Handler
-        public sealed class OnboardingCreateCommandHandler(IDomainEventSourcingHandler<OnboardingAggregate> eventSourcingHandler) : IRequestHandler<OnboardingCreateCommand, bool>
+        public sealed class OnboardingCreateCommandHandler(IDomainEventSourcingHandler<OnboardingAggregate> eventSourcingHandler, IIntegrationEventPublisher integrationEventPublisher) : IRequestHandler<OnboardingCreateCommand, bool>
         {
             private readonly IDomainEventSourcingHandler<OnboardingAggregate> _eventSourcingHandler = eventSourcingHandler;
+            private readonly IIntegrationEventPublisher _integrationEventPublisher = integrationEventPublisher;
 
             public async Task<bool> Handle(OnboardingCreateCommand request, CancellationToken cancellationToken)
             {
                 var onboardingAggregate = new OnboardingAggregate(request);
                 await _eventSourcingHandler.SaveAsync(onboardingAggregate, cancellationToken);
+                await _integrationEventPublisher.PublishEventsAsync(onboardingAggregate.Id, cancellationToken);
                 return true;
             }
 

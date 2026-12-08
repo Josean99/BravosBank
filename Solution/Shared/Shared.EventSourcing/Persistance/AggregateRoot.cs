@@ -1,4 +1,5 @@
 ﻿using Shared.EventSourcing.Communications.Events;
+using Shared.EventSourcing.Communications.Events.Base;
 
 namespace Shared.EventSourcing.Persistance
 {

@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Shared.EventSourcing.Persistance
 {
-    [BsonCollection("eventStores")]
+    [BsonCollection("integrationEvents")]
     public class IntegrationEventModel : Document
     {
         [BsonElement("timestamp")]
@@ -20,6 +20,7 @@ namespace Shared.EventSourcing.Persistance
         [BsonElement("eventType")]
         public string EventType { get; set; } = string.Empty;
 
+        [BsonElement("eventData")]
         public IntegrationEvent EventData { get; set; }
     }
 }

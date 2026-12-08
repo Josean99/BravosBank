@@ -1,4 +1,5 @@
 ﻿using EventSourcing.Common.Communications.Producers.Interfaces;
+using FluentValidation;
 using HR.Command.Infrastructure.Persistance;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,7 +44,7 @@ namespace Services.Onboarding.Command.Infrastructure
             //Register Event Sourcing
             services.AddTransient<IEventStore, EventStore>();
             services.AddSingleton<IEventTopicFactory, EventTopicFactory>();
-            services.AddTransient<IDomainEventSourcingHandler<OnboardingAggregate>, OnboardingEventSourcingHandler>();
+            services.AddTransient<IDomainEventSourcingHandler<OnboardingAggregate>, OnboardingCommunicationHandler>();
 
             //Register Kafka Event Producers
             services.AddScoped<IEventProducer, KafkaEventProducer>();

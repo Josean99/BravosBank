@@ -1,11 +1,26 @@
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
+﻿# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.nupkg
 
-/Solution/.vs
-/Solution/BravosBank.API/BravosBank.API/obj
-/Solution/BravosBank.API/BravosBank.API/appsettings.Development.json
-/Solution/BravosBank.API/BravosBank.API/BravosBank.API.csproj.user
-/Solution/BravosBank.Services/BravosBank.Services.Onboarding/BravosBank.Services.Onboarding.Command/obj
-/Solution/BravosBank.Services/BravosBank.Services.Onboarding/BravosBank.Services.Onboarding.Common/BravosBank.Services.Onboarding.Common/obj
-/Solution/BravosBank.Shared/BravosBank.Shared.EventSourcing/obj
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Local configuration
+appsettings.Development.json
+*.env
+.env
+
+# OS
+Thumbs.db
+.DS_Store

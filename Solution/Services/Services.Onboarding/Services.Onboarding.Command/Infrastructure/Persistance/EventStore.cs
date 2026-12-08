@@ -1,7 +1,9 @@
 ﻿using EventSourcing.Common.Communications.Producers.Interfaces;
 using MongoDB.Driver;
 using Services.Onboarding.Command.Infrastructure.Persistance.Interfaces;
+using Services.Onboarding.Command.Infrastructure.Repositories.Interfaces;
 using Shared.EventSourcing.Communications.Events;
+using Shared.EventSourcing.Persistance;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -36,7 +38,7 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
                 version++;
                 @event.Version = version;
                 var eventType = @event.GetType().Name;
-                var eventModel = new EventModel
+                var eventModel = new DomainEventModel
                 {
                     AggregateIdentifier = aggregateId,
                     EventData = @event,
@@ -51,7 +53,7 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
             }
         }
 
-        private async Task AddEventStore(EventModel eventModel, CancellationToken cancellationToken)
+        private async Task AddEventStore(DomainEventModel eventModel, CancellationToken cancellationToken)
         {
             IClientSessionHandle session = await _eventModelRepository.BeginSessionAsync(cancellationToken);
             try

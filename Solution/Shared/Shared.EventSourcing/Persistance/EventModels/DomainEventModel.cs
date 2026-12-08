@@ -23,6 +23,8 @@ namespace Shared.EventSourcing.Persistance
         [BsonElement("eventType")]
         public string EventType { get; set; } = string.Empty;
 
+        [BsonElement("eventData")]
+
         public DomainEvent EventData { get; set; }
     }
 }

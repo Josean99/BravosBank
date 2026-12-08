@@ -10,7 +10,6 @@ namespace Shared.EventSourcing.Communications.Events.Base
         {
             Name = name;
         }
-        public int Version { get; set; }
         public string Name { get; set; }
         public abstract EventType Type { get; set; }
     }
