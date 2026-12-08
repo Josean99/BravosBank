@@ -8,7 +8,7 @@ using System.Text;
 
 namespace Services.Onboarding.Command.Infrastructure.EventSourcings
 {
-    public class OnboardingCommunicationHandler(IEventStore eventStore) : IDomainEventSourcingHandler<OnboardingAggregate>
+    public class OnboardingEventSourcingHandler(IEventStore eventStore) : IDomainEventSourcingHandler<OnboardingAggregate>
     {
         private readonly IEventStore _eventStore = eventStore;
         public async Task<OnboardingAggregate> GetByIdAsync(string aggregateId, CancellationToken cancellationToken)

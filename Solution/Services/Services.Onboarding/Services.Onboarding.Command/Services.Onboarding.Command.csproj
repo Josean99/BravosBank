@@ -18,4 +18,8 @@
     <ProjectReference Include="..\Services.Onboarding.Common\Services.Onboarding.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Infrastructure\Communications\" />
+  </ItemGroup>
+
 </Project>
