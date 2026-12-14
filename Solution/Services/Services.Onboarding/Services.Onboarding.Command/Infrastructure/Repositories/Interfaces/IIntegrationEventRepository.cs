@@ -1,13 +1,14 @@
-﻿using Shared.EventSourcing.Persistance;
+﻿using MongoDB.Bson;
+using Shared.EventSourcing.Persistance;
 using Shared.EventSourcing.Persistance.Repositories.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Services.Onboarding.Command.Infrastructure.Repositories.Interfaces
 {
     public interface IIntegrationEventRepository : IMongoRepository<IntegrationEventModel>
     {
-
+        Task<IReadOnlyList<IntegrationEventModel>> GetPendingAsync(int batchSize, CancellationToken cancellationToken);
+        Task MarkAsPublishedAsync(ObjectId id, CancellationToken cancellationToken);
+        Task RegisterFailedAttemptAsync(ObjectId id, string error, bool isFinalAttempt, CancellationToken cancellationToken);
+        Task EnsureIndexesAsync(CancellationToken cancellationToken);
     }
 }

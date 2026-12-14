@@ -5,9 +5,9 @@ using System.Text;
 
 namespace Shared.EventSourcing.Communications.Events
 {
-    public class DomainEvent : BaseEvent
+    public abstract class DomainEvent : BaseEvent
     {
-        public DomainEvent(string name) : base(name)
+        protected DomainEvent(string name) : base(name)
         {
         }
 

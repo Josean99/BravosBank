@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Services.Onboarding.Command.Features.Abstractions;
 using Services.Onboarding.Command.Infrastructure.Persistance.Interfaces;
 using Services.Onboarding.Domain.Aggregates;
 using Shared.EventSourcing.MinimalAPIs;
@@ -63,7 +64,7 @@ namespace Services.Onboarding.Command.Features.OnBoarding
 #endregion
 
         #region Command
-        public record OnboardingCreateCommand(string Id, OnboardingCreateRequest onboardingCreateRequest) : IRequest<bool>;
+        public record OnboardingCreateCommand(string Id, OnboardingCreateRequest onboardingCreateRequest) : ICommand<bool>;
 
         public class OnboardingCreateCommandValidator : AbstractValidator<OnboardingCreateCommand>
         {

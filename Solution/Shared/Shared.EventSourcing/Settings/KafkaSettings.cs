@@ -8,6 +8,6 @@
 
     public class KafkaTopicSettings
     {
-        public string OnboardingCreatedEvent { get; set; } = string.Empty;
+        public string OnboardingCreatedIntegrationEvent { get; set; } = string.Empty;
     }
 }

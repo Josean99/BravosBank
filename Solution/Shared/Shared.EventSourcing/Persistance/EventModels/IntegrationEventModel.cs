@@ -1,6 +1,7 @@
 ﻿using Shared.EventSourcing.Bson;
 using Shared.EventSourcing.Communications.Events;
 using Shared.EventSourcing.Persistance.Repositories;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace Shared.EventSourcing.Persistance
@@ -8,14 +9,33 @@ namespace Shared.EventSourcing.Persistance
     [BsonCollection("integrationEvents")]
     public class IntegrationEventModel : Document
     {
+        [BsonElement("eventId")]
+        public required string EventId { get; set; }
+
         [BsonElement("timestamp")]
         public DateTime TimeStamp { get; set; }
 
         [BsonElement("aggregateIdentifier")]
         public required string AggregateIdentifier { get; set; }
 
+        [BsonElement("topic")]
+        public required string Topic { get; set; }
+
+        [BsonElement("status")]
+        [BsonRepresentation(BsonType.String)]
+        public OutboxStatus Status { get; set; } = OutboxStatus.Pending;
+
+        [BsonElement("attempts")]
+        public int Attempts { get; set; }
+
+        [BsonElement("lastError")]
+        public string? LastError { get; set; }
+
+        [BsonElement("lastAttemptAt")]
+        public DateTime? LastAttemptAt { get; set; }
+
         [BsonElement("processedAt")]
-        public DateTime ProcessedAt { get; set; }
+        public DateTime? ProcessedAt { get; set; }
 
         [BsonElement("eventType")]
         public string EventType { get; set; } = string.Empty;

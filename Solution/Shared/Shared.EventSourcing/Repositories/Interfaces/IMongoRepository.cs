@@ -1,12 +1,11 @@
-﻿using MongoDB.Driver;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 
 namespace Shared.EventSourcing.Persistance.Repositories.Interfaces
 {
-    public interface IMongoRepository<TDocument> :ISession where TDocument : IDocument
+    public interface IMongoRepository<TDocument> where TDocument : IDocument
     {
         IQueryable<TDocument> AsQueryable();
-        Task InsertOneAsync(TDocument document, IClientSessionHandle clientSessionHandle, CancellationToken cancellationToken);
+        Task InsertOneAsync(TDocument document, CancellationToken cancellationToken);
         Task<IEnumerable<TDocument>> FilterByAsync(Expression<Func<TDocument,bool>> filterExpression, CancellationToken cancellationToken);
     }
 }

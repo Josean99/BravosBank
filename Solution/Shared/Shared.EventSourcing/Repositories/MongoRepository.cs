@@ -10,13 +10,15 @@ namespace Shared.EventSourcing.Persistance.Repositories
     public class MongoRepository<TDocument> : IMongoRepository<TDocument> where TDocument : IDocument
     {      
         
-        private readonly IMongoCollection<TDocument> _collection;
+        protected readonly IMongoCollection<TDocument> _collection;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public MongoRepository(IMongoClient mongoClient, IOptions<MongoSettings> options)
+        public MongoRepository(IMongoClient mongoClient, IOptions<MongoSettings> options, IUnitOfWork unitOfWork)
         {
             _collection = mongoClient
                 .GetDatabase(options.Value.DatabaseName)
                 .GetCollection<TDocument>(GetCollectionName(typeof(TDocument)));
+            _unitOfWork = unitOfWork;
         }
 
         private protected string GetCollectionName(Type documentType)
@@ -28,38 +30,15 @@ namespace Shared.EventSourcing.Persistance.Repositories
             }
             throw new InvalidOperationException($"BsonCollection attribute is not defined in {documentType.Name}");
         }
-        public async Task<IClientSessionHandle> BeginSessionAsync(CancellationToken cancellationToken)
+        public async Task InsertOneAsync(TDocument document, CancellationToken cancellationToken)
         {
-            var options = new ClientSessionOptions
+            var session = _unitOfWork.Session;
+            if (session is not null)
             {
-                DefaultTransactionOptions = new TransactionOptions() { }
-            };
-            return await _collection.Database.Client.StartSessionAsync(options, cancellationToken);
-        }
-
-        public void BeginTransaction(IClientSessionHandle clientSessionHandle)
-        {
-            clientSessionHandle.StartTransaction();
-        }
-
-        public Task CommitTransactionAsync(IClientSessionHandle clientSessionHandle, CancellationToken cancellationToken)
-        {
-            return clientSessionHandle.CommitTransactionAsync(cancellationToken);
-        }
-
-        public void DisposeSession(IClientSessionHandle clientSessionHandle)
-        {
-            clientSessionHandle.Dispose();
-        }
-
-        public Task RollBackTransactionAsync(IClientSessionHandle clientSessionHandle, CancellationToken cancellationToken)
-        {
-            return clientSessionHandle.AbortTransactionAsync(cancellationToken);
-        }
-
-        public async Task InsertOneAsync(TDocument document, IClientSessionHandle clientSessionHandle, CancellationToken cancellationToken)
-        {
-            await _collection.InsertOneAsync(clientSessionHandle, document, null, cancellationToken);
+                await _collection.InsertOneAsync(session, document, null, cancellationToken);
+                return;
+            }
+            await _collection.InsertOneAsync(document, null, cancellationToken);
         }
 
         public IQueryable<TDocument> AsQueryable()
@@ -69,9 +48,12 @@ namespace Shared.EventSourcing.Persistance.Repositories
 
         public async Task<IEnumerable<TDocument>> FilterByAsync(Expression<Func<TDocument, bool>> filterExpression, CancellationToken cancellationToken)
         {
-            var result = await _collection.FindAsync(filterExpression, null, cancellationToken);
+            var session = _unitOfWork.Session;
+            var result = session is not null
+                ? await _collection.FindAsync(session, filterExpression, null, cancellationToken)
+                : await _collection.FindAsync(filterExpression, null, cancellationToken);
 
-            var resultList = await result.ToListAsync();
+            var resultList = await result.ToListAsync(cancellationToken);
             return resultList.Any() ? resultList : Enumerable.Empty<TDocument>();
         }
     }

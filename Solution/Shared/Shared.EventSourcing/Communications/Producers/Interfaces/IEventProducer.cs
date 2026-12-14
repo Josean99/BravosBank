@@ -8,6 +8,6 @@ namespace EventSourcing.Common.Communications.Producers.Interfaces
     public interface IEventProducer
     {
         Task ProduceDomainEventAsync(string topic, DomainEvent @event);
-        Task ProduceIntegrationEventAsync(string topic, IntegrationEvent @event);
+        Task ProduceIntegrationEventAsync(string topic, string key, IntegrationEvent @event);
     }
 }

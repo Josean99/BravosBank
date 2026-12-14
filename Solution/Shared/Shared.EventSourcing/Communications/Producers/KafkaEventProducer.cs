@@ -41,7 +41,7 @@ namespace HR.Command.Infrastructure.Persistance
             }
         }
 
-        public async Task ProduceIntegrationEventAsync(string topic, IntegrationEvent @event)
+        public async Task ProduceIntegrationEventAsync(string topic, string key, IntegrationEvent @event)
         {
             var config = new ProducerConfig
             {
@@ -54,7 +54,8 @@ namespace HR.Command.Infrastructure.Persistance
                                         .Build();
             var eventMessage = new Message<string, string>
             {
-                Key = Guid.NewGuid().ToString(),
+                // Same key => same partition => events of the same aggregate keep their order
+                Key = key,
                 Value = JsonConvert.SerializeObject(@event)
             };
 
