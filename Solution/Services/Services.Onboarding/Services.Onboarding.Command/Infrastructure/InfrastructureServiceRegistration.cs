@@ -54,7 +54,7 @@ namespace Services.Onboarding.Command.Infrastructure
             //Register Event Sourcing
             services.AddScoped<IEventStore, EventStore>();
             services.AddSingleton<IEventTopicFactory, EventTopicFactory>();
-            services.AddScoped<IDomainEventSourcingHandler<OnboardingAggregate>, OnboardingEventSourcingHandler>();
+            services.AddScoped<IEventSourcingHandler<OnboardingAggregate>, OnboardingEventSourcingHandler>();
             services.AddSingleton<IIntegrationEventMapper, OnboardingIntegrationEventMapper>();
 
             //Register Kafka Event Producers

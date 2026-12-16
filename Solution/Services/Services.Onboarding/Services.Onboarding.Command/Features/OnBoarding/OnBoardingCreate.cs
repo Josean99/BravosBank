@@ -79,9 +79,9 @@ namespace Services.Onboarding.Command.Features.OnBoarding
         #endregion
 
         #region Handler
-        public sealed class OnboardingCreateCommandHandler(IDomainEventSourcingHandler<OnboardingAggregate> eventSourcingHandler) : IRequestHandler<OnboardingCreateCommand, bool>
+        public sealed class OnboardingCreateCommandHandler(IEventSourcingHandler<OnboardingAggregate> eventSourcingHandler) : IRequestHandler<OnboardingCreateCommand, bool>
         {
-            private readonly IDomainEventSourcingHandler<OnboardingAggregate> _eventSourcingHandler = eventSourcingHandler;
+            private readonly IEventSourcingHandler<OnboardingAggregate> _eventSourcingHandler = eventSourcingHandler;
 
             public async Task<bool> Handle(OnboardingCreateCommand request, CancellationToken cancellationToken)
             {
