@@ -10,6 +10,7 @@ using Services.Onboarding.Command.Features.OnBoarding;
 using Services.Onboarding.Command.Infrastructure.Behaviors;
 using Services.Onboarding.Command.Infrastructure.EventSourcings;
 using Services.Onboarding.Command.Infrastructure.Outbox;
+using Services.Onboarding.Command.Infrastructure.Outbox.Interfaces;
 using Services.Onboarding.Command.Infrastructure.Persistance;
 using Services.Onboarding.Command.Infrastructure.Persistance.Interfaces;
 using Services.Onboarding.Command.Infrastructure.Repositories;
@@ -56,6 +57,7 @@ namespace Services.Onboarding.Command.Infrastructure
             services.AddSingleton<IEventTopicFactory, EventTopicFactory>();
             services.AddScoped<IEventSourcingHandler<OnboardingAggregate>, OnboardingEventSourcingHandler>();
             services.AddSingleton<IIntegrationEventMapper, OnboardingIntegrationEventMapper>();
+            services.AddScoped<IIntegrationEventOutbox, IntegrationEventOutbox>();
 
             //Register Kafka Event Producers
             services.AddScoped<IEventProducer, KafkaEventProducer>();

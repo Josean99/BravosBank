@@ -9,17 +9,9 @@ using System.Text;
 
 namespace Services.Onboarding.Command.Infrastructure.Persistance
 {
-    public class EventStore(
-        IEventModelRepository eventModelRepository,
-        IIntegrationEventRepository integrationEventRepository,
-        IIntegrationEventMapper integrationEventMapper,
-        IEventTopicFactory eventTopicFactory,
-        IUnitOfWork unitOfWork) : IEventStore
+    public class EventStore(IEventModelRepository eventModelRepository, IUnitOfWork unitOfWork) : IEventStore
     {
         private readonly IEventModelRepository _eventModelRepository = eventModelRepository;
-        private readonly IIntegrationEventRepository _integrationEventRepository = integrationEventRepository;
-        private readonly IIntegrationEventMapper _integrationEventMapper = integrationEventMapper;
-        private readonly IEventTopicFactory _eventTopicFactory = eventTopicFactory;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
         public async Task<List<DomainEvent>> GetEventsAsync(string aggregateId, CancellationToken cancellationToken)
@@ -34,7 +26,6 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
 
         public async Task SaveEventsAsync(string aggregateId, IEnumerable<DomainEvent> events, int expectedVersion, CancellationToken cancellationToken)
         {
-            // Domain events and their integration events must be stored atomically (transactional outbox)
             if (!_unitOfWork.HasActiveTransaction)
             {
                 throw new InvalidOperationException("Events must be saved inside a transaction. Make sure the request implements ICommand<T>");
@@ -51,7 +42,6 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
                 version++;
                 @event.Version = version;
                 await AddDomainEventAsync(aggregateId, @event, cancellationToken);
-                await AddIntegrationEventsAsync(aggregateId, @event, cancellationToken);
             }
         }
 
@@ -66,24 +56,6 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
                 TimeStamp = DateTime.UtcNow
             };
             await _eventModelRepository.InsertOneAsync(eventModel, cancellationToken);
-        }
-
-        private async Task AddIntegrationEventsAsync(string aggregateId, DomainEvent @event, CancellationToken cancellationToken)
-        {
-            foreach (var integrationEvent in _integrationEventMapper.Map(@event))
-            {
-                var eventModel = new IntegrationEventModel
-                {
-                    EventId = integrationEvent.Id,
-                    AggregateIdentifier = aggregateId,
-                    Topic = _eventTopicFactory.GetTopic(integrationEvent),
-                    EventType = integrationEvent.GetType().Name,
-                    EventData = integrationEvent,
-                    Status = OutboxStatus.Pending,
-                    TimeStamp = DateTime.UtcNow
-                };
-                await _integrationEventRepository.InsertOneAsync(eventModel, cancellationToken);
-            }
         }
     }
 }
