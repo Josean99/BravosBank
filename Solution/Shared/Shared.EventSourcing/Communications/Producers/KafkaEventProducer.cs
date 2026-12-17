@@ -1,70 +1,65 @@
-﻿using Confluent.Kafka;
+using Confluent.Kafka;
 using EventSourcing.Common.Communications.Producers.Interfaces;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Shared.EventSourcing.Communications.Events;
+using Shared.EventSourcing.Communications.Events.Base;
 using Shared.EventSourcing.Settings;
 
 namespace HR.Command.Infrastructure.Persistance
 {
-    public class KafkaEventProducer : IEventProducer
+    /// <summary>
+    /// Keeps a single Kafka connection open. It is thread safe and must be registered as Singleton
+    /// </summary>
+    public sealed class KafkaEventProducer : IEventProducer, IDisposable
     {
-        private readonly KafkaSettings _kafkaSettings;
+        private readonly IProducer<string, string> _producer;
 
         public KafkaEventProducer(IOptions<KafkaSettings> kafkaSettings)
         {
-            _kafkaSettings = kafkaSettings.Value;
-        }
-
-        public async Task ProduceDomainEventAsync(string topic, DomainEvent @event)
-        {
             var config = new ProducerConfig
             {
-                BootstrapServers = $"{_kafkaSettings.Hostname}:{_kafkaSettings.Port}"
+                BootstrapServers = $"{kafkaSettings.Value.Hostname}:{kafkaSettings.Value.Port}",
+                Acks = Acks.All
             };
 
-            using var producer = new ProducerBuilder<string, string>(config)
-                                        .SetKeySerializer(Serializers.Utf8)
-                                        .SetValueSerializer(Serializers.Utf8)
-                                        .Build();
-            var eventMessage = new Message<string, string>
-            {
-                Key = Guid.NewGuid().ToString(),
-                Value = JsonConvert.SerializeObject(@event)
-            };
-
-            var deliveryStatus = await producer.ProduceAsync(topic, eventMessage);
-
-            if (deliveryStatus.Status == PersistenceStatus.NotPersisted)
-            {
-                throw new Exception($"Failed to produce domain event {@event.GetType().Name} to topic {topic}. Status: {deliveryStatus.Status}");
-            }
+            _producer = new ProducerBuilder<string, string>(config)
+                                .SetKeySerializer(Serializers.Utf8)
+                                .SetValueSerializer(Serializers.Utf8)
+                                .Build();
         }
 
-        public async Task ProduceIntegrationEventAsync(string topic, string key, IntegrationEvent @event)
+        // Same key => same partition => events of the same aggregate keep their order
+        public Task ProduceDomainEventAsync(string topic, string key, DomainEvent @event)
         {
-            var config = new ProducerConfig
-            {
-                BootstrapServers = $"{_kafkaSettings.Hostname}:{_kafkaSettings.Port}"
-            };
+            return ProduceAsync(topic, key, @event);
+        }
 
-            using var producer = new ProducerBuilder<string, string>(config)
-                                        .SetKeySerializer(Serializers.Utf8)
-                                        .SetValueSerializer(Serializers.Utf8)
-                                        .Build();
+        public Task ProduceIntegrationEventAsync(string topic, string key, IntegrationEvent @event)
+        {
+            return ProduceAsync(topic, key, @event);
+        }
+
+        private async Task ProduceAsync(string topic, string key, BaseEvent @event)
+        {
             var eventMessage = new Message<string, string>
             {
-                // Same key => same partition => events of the same aggregate keep their order
                 Key = key,
                 Value = JsonConvert.SerializeObject(@event)
             };
 
-            var deliveryStatus = await producer.ProduceAsync(topic, eventMessage);
+            var deliveryStatus = await _producer.ProduceAsync(topic, eventMessage);
 
             if (deliveryStatus.Status == PersistenceStatus.NotPersisted)
             {
-                throw new Exception($"Failed to produce an integration event {@event.GetType().Name} to topic {topic}. Status: {deliveryStatus.Status}");
+                throw new Exception($"Failed to produce event {@event.GetType().Name} to topic {topic}. Status: {deliveryStatus.Status}");
             }
+        }
+
+        public void Dispose()
+        {
+            _producer.Flush(TimeSpan.FromSeconds(10));
+            _producer.Dispose();
         }
     }
 }

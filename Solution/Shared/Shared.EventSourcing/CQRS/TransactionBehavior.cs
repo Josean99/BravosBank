@@ -1,10 +1,9 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
-using Services.Onboarding.Command.Features.Abstractions;
 using Shared.EventSourcing.Persistance.Repositories.Interfaces;
 
-namespace Services.Onboarding.Command.Infrastructure.Behaviors
+namespace Shared.EventSourcing.CQRS
 {
     public sealed class TransactionBehavior<TRequest, TResponse>(IUnitOfWork unitOfWork, ILogger<TransactionBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
         where TRequest : notnull

@@ -1,5 +1,4 @@
 using Services.Onboarding.Command.Infrastructure.Outbox.Interfaces;
-using Services.Onboarding.Command.Infrastructure.Repositories.Interfaces;
 using Shared.EventSourcing.Communications.Events;
 using Shared.EventSourcing.Persistance;
 using Shared.EventSourcing.Persistance.Repositories.Interfaces;
@@ -7,7 +6,7 @@ using Shared.EventSourcing.Persistance.Repositories.Interfaces;
 namespace Services.Onboarding.Command.Infrastructure.Outbox
 {
     /// <summary>
-    /// Translates domain events into integration events and stores them in the outbox, to be published later by OutboxRelay
+    /// Translates domain events into integration events and stores them in the outbox, to be published later by IntegrationEventRelay
     /// </summary>
     public class IntegrationEventOutbox(
         IIntegrationEventRepository integrationEventRepository,
@@ -34,8 +33,8 @@ namespace Services.Onboarding.Command.Infrastructure.Outbox
                 {
                     var eventModel = new IntegrationEventModel
                     {
-                        EventId = integrationEvent.Id,
                         AggregateIdentifier = aggregateId,
+                        AggregateVersion = domainEvent.Version,
                         Topic = _eventTopicFactory.GetTopic(integrationEvent),
                         EventType = integrationEvent.GetType().Name,
                         EventData = integrationEvent,

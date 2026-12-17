@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Services.Onboarding.Command.Infrastructure.Repositories.Interfaces;
+using Shared.EventSourcing.Persistance.Repositories.Interfaces;
 
 namespace Services.Onboarding.Command.Infrastructure.Persistance
 {
@@ -11,7 +11,7 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
         public async Task StartAsync(CancellationToken cancellationToken)
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<IEventModelRepository>().EnsureIndexesAsync(cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<IDomainEventRepository>().EnsureIndexesAsync(cancellationToken);
             await scope.ServiceProvider.GetRequiredService<IIntegrationEventRepository>().EnsureIndexesAsync(cancellationToken);
         }
 

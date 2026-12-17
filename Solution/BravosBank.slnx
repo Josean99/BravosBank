@@ -6,6 +6,8 @@
   <Folder Name="/Services/Services.Onboarding/">
     <Project Path="Services/Services.Onboarding/Services.Onboarding.Command/Services.Onboarding.Command.csproj" />
     <Project Path="Services/Services.Onboarding/Services.Onboarding.Common/Services.Onboarding.Common.csproj" />
+    <Project Path="Services/Services.Onboarding/Services.Onboarding.Query/Services.Onboarding.Query.csproj" Id="628f00c2-fd94-47a9-9ac6-c942a2013a18" />
+    <Project Path="Services/Services.Onboarding/Services.Onboarding.Worker/Services.Onboarding.Worker.csproj" />
   </Folder>
   <Folder Name="/Shared/">
     <Project Path="Shared/Shared.EventSourcing/Shared.EventSourcing.csproj" />

@@ -15,12 +15,23 @@ namespace Services.Onboarding.Domain.Aggregates
 
         public OnboardingAggregate(OnboardingCreateCommand command)
         {
-            var ticketCreatedEvent = new OnboardingCreatedDomainEvent
+            var request = command.onboardingCreateRequest;
+            var onboardingCreatedEvent = new OnboardingCreatedDomainEvent
             {
-                Id = command.Id
+                Id = command.Id,
+                ApplicantName = request.ApplicantName,
+                ApplicantSurName = request.ApplicantSurName,
+                ApplicantDateBirth = DateOnly.FromDateTime(request.ApplicantDateBirth),
+                ApplicantAddressLine1 = request.ApplicantAddressLine1,
+                ApplicantAddressCity = request.ApplicantAddressCity,
+                ApplicantAddressZipCode = request.ApplicantAddressZipCode,
+                ApplicantEmail = request.ApplicantEmail,
+                ApplicantPhoneNumber = request.ApplicantPhoneNumber,
+                ApplicantIdentityDocument = request.ApplicantIdentityDocument,
+                ApplicantSubmitedDocumentPaths = request.ApplicantSubmitedDocumentPaths
             };
 
-            RaiseEvent(ticketCreatedEvent);
+            RaiseEvent(onboardingCreatedEvent);
         }
 
         public void Apply(OnboardingCreatedDomainEvent @event)

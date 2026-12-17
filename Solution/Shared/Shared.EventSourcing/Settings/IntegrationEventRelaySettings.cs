@@ -1,6 +1,6 @@
 namespace Shared.EventSourcing.Settings
 {
-    public class OutboxSettings
+    public class IntegrationEventRelaySettings
     {
         public TimeSpan PollingInterval { get; set; } = TimeSpan.FromSeconds(1);
         public int BatchSize { get; set; } = 100;

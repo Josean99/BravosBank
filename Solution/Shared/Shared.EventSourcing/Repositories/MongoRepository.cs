@@ -7,13 +7,13 @@ using Shared.EventSourcing.Bson;
 
 namespace Shared.EventSourcing.Persistance.Repositories
 {
-    public class MongoRepository<TDocument> : IMongoRepository<TDocument> where TDocument : IDocument
+    public abstract class MongoRepository<TDocument> : IMongoRepository<TDocument> where TDocument : IDocument
     {      
         
         protected readonly IMongoCollection<TDocument> _collection;
         private readonly IUnitOfWork _unitOfWork;
 
-        public MongoRepository(IMongoClient mongoClient, IOptions<MongoSettings> options, IUnitOfWork unitOfWork)
+        protected MongoRepository(IMongoClient mongoClient, IOptions<MongoSettings> options, IUnitOfWork unitOfWork)
         {
             _collection = mongoClient
                 .GetDatabase(options.Value.DatabaseName)

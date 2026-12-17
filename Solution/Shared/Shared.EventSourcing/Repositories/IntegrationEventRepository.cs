@@ -1,31 +1,42 @@
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using Services.Onboarding.Command.Infrastructure.Repositories.Interfaces;
-using Shared.EventSourcing.Persistance;
-using Shared.EventSourcing.Persistance.Repositories;
 using Shared.EventSourcing.Persistance.Repositories.Interfaces;
 using Shared.EventSourcing.Settings;
 
-namespace Services.Onboarding.Command.Infrastructure.Repositories
+namespace Shared.EventSourcing.Persistance.Repositories
 {
     public class IntegrationEventRepository : MongoRepository<IntegrationEventModel>, IIntegrationEventRepository
     {
-        private readonly OutboxSettings _outboxSettings;
+        private readonly IntegrationEventRelaySettings _relaySettings;
 
-        public IntegrationEventRepository(IMongoClient mongoClient, IOptions<MongoSettings> options, IUnitOfWork unitOfWork, IOptions<OutboxSettings> outboxSettings) : base(mongoClient, options, unitOfWork)
+        public IntegrationEventRepository(IMongoClient mongoClient, IOptions<MongoSettings> options, IUnitOfWork unitOfWork, IOptions<IntegrationEventRelaySettings> relaySettings) : base(mongoClient, options, unitOfWork)
         {
-            _outboxSettings = outboxSettings.Value;
+            _relaySettings = relaySettings.Value;
         }
 
-        public async Task<IReadOnlyList<IntegrationEventModel>> GetPendingAsync(int batchSize, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<IntegrationEventModel>> GetPendingAsync(int batchSize, IReadOnlyCollection<string> excludedAggregates, CancellationToken cancellationToken)
         {
+            var filter = Builders<IntegrationEventModel>.Filter.Eq(x => x.Status, OutboxStatus.Pending);
+            if (excludedAggregates.Count > 0)
+            {
+                filter &= Builders<IntegrationEventModel>.Filter.Nin(x => x.AggregateIdentifier, excludedAggregates);
+            }
+
+            // Version goes first: a batch never contains an event without the previous pending ones of its aggregate
             return await _collection
-                .Find(x => x.Status == OutboxStatus.Pending)
-                .SortBy(x => x.TimeStamp)
+                .Find(filter)
+                .SortBy(x => x.AggregateVersion)
+                .ThenBy(x => x.TimeStamp)
                 .ThenBy(x => x.Id)
                 .Limit(batchSize)
                 .ToListAsync(cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<string>> GetAggregatesWithFailedEventsAsync(CancellationToken cancellationToken)
+        {
+            using var cursor = await _collection.DistinctAsync(x => x.AggregateIdentifier, x => x.Status == OutboxStatus.Failed, cancellationToken: cancellationToken);
+            return await cursor.ToListAsync(cancellationToken);
         }
 
         public async Task MarkAsPublishedAsync(ObjectId id, CancellationToken cancellationToken)
@@ -33,7 +44,7 @@ namespace Services.Onboarding.Command.Infrastructure.Repositories
             var now = DateTime.UtcNow;
             var update = Builders<IntegrationEventModel>.Update
                 .Set(x => x.Status, OutboxStatus.Published)
-                .Set(x => x.ProcessedAt, now)
+                .Set(x => x.PublishedAt, now)
                 .Set(x => x.LastAttemptAt, now);
 
             await _collection.UpdateOneAsync(x => x.Id == id, update, cancellationToken: cancellationToken);
@@ -58,22 +69,19 @@ namespace Services.Onboarding.Command.Infrastructure.Repositories
         {
             var indexes = new[]
             {
-                // Same message can't be stored twice
-                new CreateIndexModel<IntegrationEventModel>(
-                    Builders<IntegrationEventModel>.IndexKeys.Ascending(x => x.EventId),
-                    new CreateIndexOptions { Name = "ux_event_id", Unique = true }),
-
                 // Used by the relay to read pending messages in order
                 new CreateIndexModel<IntegrationEventModel>(
                     Builders<IntegrationEventModel>.IndexKeys
                         .Ascending(x => x.Status)
-                        .Ascending(x => x.TimeStamp),
-                    new CreateIndexOptions { Name = "ix_status_timestamp" }),
+                        .Ascending(x => x.AggregateVersion)
+                        .Ascending(x => x.TimeStamp)
+                        .Ascending(x => x.Id),
+                    new CreateIndexOptions { Name = "ix_status_version_timestamp" }),
 
-                // Published messages are removed after the retention period (documents without processedAt never expire)
+                // Published messages are removed after the retention period (documents without publishedAt never expire)
                 new CreateIndexModel<IntegrationEventModel>(
-                    Builders<IntegrationEventModel>.IndexKeys.Ascending(x => x.ProcessedAt),
-                    new CreateIndexOptions { Name = "ttl_processed_at", ExpireAfter = _outboxSettings.PublishedRetention })
+                    Builders<IntegrationEventModel>.IndexKeys.Ascending(x => x.PublishedAt),
+                    new CreateIndexOptions { Name = "ttl_published_at", ExpireAfter = _relaySettings.PublishedRetention })
             };
 
             await _collection.Indexes.CreateManyAsync(indexes, cancellationToken);

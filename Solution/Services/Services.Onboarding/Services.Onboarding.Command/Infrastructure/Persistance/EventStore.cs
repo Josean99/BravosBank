@@ -1,5 +1,4 @@
 ﻿using Services.Onboarding.Command.Infrastructure.Persistance.Interfaces;
-using Services.Onboarding.Command.Infrastructure.Repositories.Interfaces;
 using Shared.EventSourcing.Communications.Events;
 using Shared.EventSourcing.Persistance;
 using Shared.EventSourcing.Persistance.Repositories.Interfaces;
@@ -9,9 +8,9 @@ using System.Text;
 
 namespace Services.Onboarding.Command.Infrastructure.Persistance
 {
-    public class EventStore(IEventModelRepository eventModelRepository, IUnitOfWork unitOfWork) : IEventStore
+    public class EventStore(IDomainEventRepository eventModelRepository, IUnitOfWork unitOfWork) : IEventStore
     {
-        private readonly IEventModelRepository _eventModelRepository = eventModelRepository;
+        private readonly IDomainEventRepository _eventModelRepository = eventModelRepository;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
         public async Task<List<DomainEvent>> GetEventsAsync(string aggregateId, CancellationToken cancellationToken)
@@ -21,7 +20,7 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
             {
                 throw new Exception("Aggregate not found");
             }
-            return eventStream.OrderBy(e => e.Version).Select(e => e.EventData).ToList()!; // note: que hace esta exclamacion?
+            return eventStream.OrderBy(e => e.AggregateVersion).Select(e => e.EventData).ToList()!; // note: que hace esta exclamacion?
         }
 
         public async Task SaveEventsAsync(string aggregateId, IEnumerable<DomainEvent> events, int expectedVersion, CancellationToken cancellationToken)
@@ -32,7 +31,7 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
             }
 
             var eventStream = await _eventModelRepository.FilterByAsync(doc => doc.AggregateIdentifier == aggregateId, cancellationToken);
-            if (eventStream.Any() && expectedVersion != -1 && eventStream.Max(e => e.Version) != expectedVersion)
+            if (eventStream.Any() && expectedVersion != -1 && eventStream.Max(e => e.AggregateVersion) != expectedVersion)
             {
                 throw new Exception("Concurrency conflict");
             }
@@ -51,7 +50,7 @@ namespace Services.Onboarding.Command.Infrastructure.Persistance
             {
                 AggregateIdentifier = aggregateId,
                 EventData = @event,
-                Version = @event.Version,
+                AggregateVersion = @event.Version,
                 EventType = @event.GetType().Name,
                 TimeStamp = DateTime.UtcNow
             };

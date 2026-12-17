@@ -9,14 +9,14 @@ namespace Shared.EventSourcing.Persistance
     [BsonCollection("integrationEvents")]
     public class IntegrationEventModel : Document
     {
-        [BsonElement("eventId")]
-        public required string EventId { get; set; }
-
         [BsonElement("timestamp")]
         public DateTime TimeStamp { get; set; }
 
         [BsonElement("aggregateIdentifier")]
         public required string AggregateIdentifier { get; set; }
+
+        [BsonElement("aggregateVersion")]
+        public int AggregateVersion { get; set; }
 
         [BsonElement("topic")]
         public required string Topic { get; set; }
@@ -34,8 +34,8 @@ namespace Shared.EventSourcing.Persistance
         [BsonElement("lastAttemptAt")]
         public DateTime? LastAttemptAt { get; set; }
 
-        [BsonElement("processedAt")]
-        public DateTime? ProcessedAt { get; set; }
+        [BsonElement("publishedAt")]
+        public DateTime? PublishedAt { get; set; }
 
         [BsonElement("eventType")]
         public string EventType { get; set; } = string.Empty;

@@ -12,8 +12,8 @@ namespace Services.Onboarding.Command.Domain.Mapping
     {
         public MappingProfiles()
         {
-            CreateMap<OnboardingCreateRequest, OnboardingCreatedDomainEvent>()
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.ApplicantName));
+            CreateMap<DateTime, DateOnly>().ConvertUsing(src => DateOnly.FromDateTime(src));
+            CreateMap<OnboardingCreateRequest, OnboardingCreatedDomainEvent>();
         }
     }
 }

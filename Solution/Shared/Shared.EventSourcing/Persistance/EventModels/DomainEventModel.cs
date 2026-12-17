@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Shared.EventSourcing.Persistance
 {
-    [BsonCollection("eventStores")]
+    [BsonCollection("domainEvents")]
     public class DomainEventModel : Document
     {
         [BsonElement("timestamp")]
@@ -17,11 +17,15 @@ namespace Shared.EventSourcing.Persistance
         //[BsonElement("aggregateType")]
         //public string AggregateType { get; set; } = string.Empty;
 
-        [BsonElement("version")]
-        public int Version { get; set; }
+        [BsonElement("aggregateVersion")]
+        public int AggregateVersion { get; set; }
 
         [BsonElement("eventType")]
         public string EventType { get; set; } = string.Empty;
+
+        /// <summary>Null until DomainEventRelay publishes it. Never create a TTL index on it: it would delete the history</summary>
+        [BsonElement("publishedAt")]
+        public DateTime? PublishedAt { get; set; }
 
         [BsonElement("eventData")]
 
